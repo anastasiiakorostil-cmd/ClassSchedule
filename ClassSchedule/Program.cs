@@ -13,13 +13,14 @@ namespace ClassSchedule
             Console.OutputEncoding = Encoding.UTF8;
             while (true)
             {
-                Console.WriteLine("1 — записи; 2 — додати; 3 — пошук;  9 — приклади; 0 — вихід");
+                Console.WriteLine("1 — записи; 2 — додати; 3 — пошук; 4 — змінити; 5 — видалити;  9 — приклади; 0 — вихід");
                 switch (Console.ReadLine())
                 {
                     case "1": ShowLessons(); break;
                     case "2": AddLesson(); break;
                     case "3": Search(); break;
-
+                    case "4": EditLesson(); break;
+                    case "5": DeleteLesson(); break;
                     case "9": FillExamples(); break;
                     case "0": return;
                     default: Console.WriteLine("Немає такого пункту."); break;
@@ -100,6 +101,54 @@ namespace ClassSchedule
             }
             if (found == 0) Console.WriteLine("Нічого не знайдено.");
             else Console.WriteLine($"Знайдено: {found}");
+        }
+        // Порожній Enter зберігає попереднє значення
+        static string EditText(string prompt, string old)
+        {
+            Console.Write($"{prompt} [{old}]: "); string s = Console.ReadLine().Trim(); return s == "" ? old : s;
+        }
+        static int EditInt(string prompt, int old, int min, int max)
+        {
+            while (true)
+            {
+                string s = EditText(prompt, old.ToString()); int n;
+                if (int.TryParse(s, out n) && n >= min && n <= max) return n;
+                Console.WriteLine("Неправильне число.");
+            }
+        }
+        static void EditLesson()
+        {
+            if (count == 0) { Console.WriteLine("Сховище порожнє."); return; }
+            int i = FindById(ReadInt("Код: ", 1, int.MaxValue));
+            if (i == -1) { Console.WriteLine("Запису немає."); return; }
+            subjects[i] = EditText("Дисципліна", subjects[i]);
+            teachers[i] = EditText("Викладач", teachers[i]);
+            groups[i] = EditText("Група", groups[i]);
+            while (true)
+            {
+                string s = EditText("День", days[i]).ToLower();
+                if (ValidDay(s)) { days[i] = s; break; }
+                Console.WriteLine("Неправильний день.");
+            }
+            numbers[i] = EditInt("Пара", numbers[i], 1, 8);
+            rooms[i] = EditText("Аудиторія", rooms[i]);
+            typeIds[i] = EditInt("Тип", typeIds[i], 1, 3);
+            Console.WriteLine("Запис змінено."); Header(); PrintRow(i);
+        }
+        // Зсув усіх паралельних масивів
+        static void DeleteLesson()
+        {
+            if (count == 0) { Console.WriteLine("Сховище порожнє."); return; }
+            int id = ReadInt("Код: ", 1, int.MaxValue), index = FindById(id);
+            if (index == -1) { Console.WriteLine("Запису немає."); return; }
+            Console.Write($"Видалити запис №{id}? (так/ні): ");
+            if (Console.ReadLine().Trim().ToLower() != "так") { Console.WriteLine("Скасовано."); return; }
+            for (int i = index; i < count - 1; i++)
+            {
+                ids[i] = ids[i + 1]; subjects[i] = subjects[i + 1]; teachers[i] = teachers[i + 1]; groups[i] = groups[i + 1];
+                days[i] = days[i + 1]; numbers[i] = numbers[i + 1]; rooms[i] = rooms[i + 1]; typeIds[i] = typeIds[i + 1];
+            }
+            count--; Console.WriteLine($"Видалено №{id}. Залишилося: {count}"); ShowLessons();
         }
     }
 }
