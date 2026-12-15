@@ -20,7 +20,7 @@ namespace ClassSchedule
             SaveCategory("Лабораторна"); SaveCategory("Семінар");
             while (true)
             {
-                Console.WriteLine("1 — записи; 2 — додати; 3 — пошук; 4 — змінити; 5 — видалити; 6 — зведена таблиця; 8 — підсумки; 7 — довідник; 9 — приклади; 0 — вихід");
+                Console.WriteLine("1 — записи; 2 — додати; 3 — пошук; 4 — змінити; 5 — видалити; 6 — зведена таблиця; 8 — підсумки; 7 — довідник; 9 — приклади; 10 — коди символів; 0 — вихід");
                 switch (Console.ReadLine())
                 {
                     case "1": ShowLessons(); break;
@@ -32,12 +32,28 @@ namespace ClassSchedule
                     case "8": ShowSummary(); break;
                     case "7": CategoryMenu(); break;
                     case "9": FillExamples(); break;
+                    case "10": ShowCodes(); break;
                     case "0": return;
                     default: Console.WriteLine("Немає такого пункту."); break;
                 }
                 Console.WriteLine("Натисніть будь-яку клавішу...");
                 Console.ReadKey(true); Console.Clear();
             }
+        }
+        static void ShowCodes()
+        {
+            Console.Write("Рядок: "); string value = Console.ReadLine() ?? "";
+            Console.WriteLine("Символ | Код Unicode | Байти UTF-8");
+            int symbols = 0;
+            for (int i = 0; i < value.Length; i++)
+            {
+                int length = char.IsSurrogatePair(value, i) ? 2 : 1;
+                string symbol = value.Substring(i, length);
+                int code = length == 2 ? char.ConvertToUtf32(value, i) : (int)value[i];
+                Console.WriteLine($"{(symbol == " " ? "пробіл" : symbol)} | {code} | {Encoding.UTF8.GetByteCount(symbol)}");
+                symbols++; i += length - 1;
+            }
+            Console.WriteLine($"Символів: {symbols}; Length: {value.Length}; байтів: {Encoding.UTF8.GetByteCount(value)}");
         }
         // Збереження позиції довідника
         static void SaveCategory(string name)
