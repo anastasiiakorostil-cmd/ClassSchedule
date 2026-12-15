@@ -271,25 +271,47 @@ namespace ClassSchedule
             return -1;
         }
         // Пошук за текстом або діапазоном
+        static bool Matches(string value, string query, bool start)
+        {
+            value = Normalize(value);
+            if (start) return value.StartsWith(query, StringComparison.OrdinalIgnoreCase);
+            return value.IndexOf(query, StringComparison.OrdinalIgnoreCase) >= 0;
+        }
         static void Search()
         {
-            int mode = ReadInt("1 — дисципліна; 2 — діапазон пар: ", 1, 2);
-            string query = ""; int from = 0, to = 0;
-            if (mode == 1)
+            int mode = ReadInt("1 — дисципліна; 2 — діапазон пар; 3 — усі текстові поля: ", 1, 3);
+            string query = ""; int from = 0, to = 0; bool start = false;
+            if (mode != 2)
             {
-                Console.Write("Частина назви: "); query = Normalize(Console.ReadLine());
+                Console.Write("Запит: "); query = Normalize(Console.ReadLine());
                 if (query == "") { Console.WriteLine("Нічого шукати."); return; }
+                start = ReadInt("1 — будь-де; 2 — з початку: ", 1, 2) == 2;
             }
             else
             {
                 from = ReadInt("Від: ", 1, 8); to = ReadInt("До: ", 1, 8);
-                if (from > to) { Console.WriteLine("Нижня межа більша за верхню."); return; }
+                if (from > to) { Console.WriteLine("Неправильний діапазон."); return; }
             }
             int found = 0;
             for (int i = 0; i < count; i++)
             {
-                if ((mode == 1 && subjects[i].IndexOf(query, StringComparison.OrdinalIgnoreCase) >= 0) || (mode == 2 && numbers[i] >= from && numbers[i] <= to))
-                { if (found == 0) Header(); PrintRow(i); found++; }
+                string fields = "";
+                if (mode != 2 && Matches(subjects[i], query, start)) fields += "Дисципліна; ";
+                if (mode == 3)
+                {
+                    if (Matches(teachers[i], query, start)) fields += "Викладач; ";
+                    if (Matches(groups[i], query, start)) fields += "Група; ";
+                    if (Matches(days[i], query, start)) fields += "День; ";
+                    if (Matches(rooms[i], query, start)) fields += "Аудиторія; ";
+                    if (Matches(CategoryName(typeIds[i]), query, start)) fields += "Тип; ";
+                }
+                if (fields != "" || (mode == 2 && numbers[i] >= from && numbers[i] <= to))
+                {
+                    if (found == 0) Header();
+                    PrintRow(i);
+                    if (fields != "") Console.WriteLine("Збіг: " + fields);
+                    found++;
+                }
             }
             if (found == 0) Console.WriteLine("Нічого не знайдено.");
             else Console.WriteLine($"Знайдено: {found}");
