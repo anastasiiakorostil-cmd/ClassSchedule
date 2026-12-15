@@ -54,10 +54,13 @@ namespace ClassSchedule
             Console.WriteLine("Код типу заняття — int");
         }
 
+        static double CalculateDuration(double pairs, double hours)
+        {
+            return pairs * hours;
+        }
+
         static void ShowTimeTable()
         {
-            double from = 0.5;
-            double to = 5.0;
             double step;
 
             Console.Write("Введіть крок: ");
@@ -69,13 +72,23 @@ namespace ClassSchedule
                 return;
             }
 
+            PrintTimeTable(0.5, 5.0, step);
+        }
+
+        static void PrintTimeTable(double from, double to, double step)
+        {
             Console.WriteLine($"{"Пари",10}{"Години",12}");
 
             for (double x = from; x <= to + 1e-9; x += step)
             {
-                double y = x * 2;
+                double y = CalculateDuration(x, 2);
                 Console.WriteLine($"{x,10:F2}{y,12:F2}");
             }
+        }
+
+        static int CalculateWorkload(int row, int col)
+        {
+            return ((row + col) % 3 + 1) * 2;
         }
 
         static void ShowWorkloadTable()
@@ -101,6 +114,11 @@ namespace ClassSchedule
                 return;
             }
 
+            PrintWorkloadTable(rows, cols);
+        }
+
+        static void PrintWorkloadTable(int rows, int cols)
+        {
             int total = 0;
 
             Console.WriteLine("\nУмовне навантаження в академічних годинах");
@@ -118,7 +136,7 @@ namespace ClassSchedule
 
                 for (int col = 1; col <= cols; col++)
                 {
-                    int hours = ((row + col) % 3 + 1) * 2;
+                    int hours = CalculateWorkload(row, col);
                     Console.Write($"{hours,9}");
                     rowSum += hours;
                 }
@@ -134,7 +152,7 @@ namespace ClassSchedule
                 int colSum = 0;
 
                 for (int row = 1; row <= rows; row++)
-                    colSum += ((row + col) % 3 + 1) * 2;
+                    colSum += CalculateWorkload(row, col);
 
                 Console.Write($"{colSum,9}");
             }
