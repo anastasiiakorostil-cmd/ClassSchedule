@@ -24,9 +24,10 @@ namespace ClassSchedule
             Console.OutputEncoding = Encoding.UTF8;
             SaveCategory("Лекція"); SaveCategory("Практична");
             SaveCategory("Лабораторна"); SaveCategory("Семінар");
-            EnsureAdmin();
             Console.WriteLine(PathTo("records.txt"));
-            LoadRecords();
+            Console.WriteLine(PathTo("categories.txt"));
+            Console.WriteLine(PathTo("users.txt"));
+            LoadAll();
             while (true)
             {
                 Console.WriteLine("1 — вхід; 2 — реєстрація; 0 — вихід");
@@ -60,8 +61,8 @@ namespace ClassSchedule
                     case "5": DeleteLesson(); break;
                     case "6": ShowGrid(); break;
                     case "12": ShowSummary(); break;
-                    case "7": if (IsAdmin()) SaveRecords(); break;
-                    case "8": if (IsAdmin()) LoadRecords(); break;
+                    case "7": if (IsAdmin()) SaveAll(); break;
+                    case "8": if (IsAdmin()) { LoadAll(); return; } break;
                     case "13": CategoryMenu(); break;
                     case "9": FillExamples(); break;
                     case "10": if (IsAdmin()) ShowCodes(); break;
@@ -577,6 +578,63 @@ namespace ClassSchedule
                 count++; if (id >= nextId) nextId = id + 1;
             }
             Console.WriteLine($"records.txt: завантажено {count}.");
+        }
+        static bool SaveCategories()
+        {
+            string[] lines = new string[catCount];
+            for (int i = 0; i < catCount; i++) lines[i] = $"{catIds[i]};{catNames[i]};{catActive[i]}";
+            return WriteLines("categories.txt", lines);
+        }
+        static void LoadCategories()
+        {
+            if (!ReadLines("categories.txt", out string[] lines)) return;
+            catCount = 0; nextCatId = 1;
+            foreach (string line in lines)
+            {
+                if (line.Trim() == "") continue;
+                if (catCount == CatCapacity) break;
+                string[] a = line.Split(';');
+                if (a.Length != 3 || !int.TryParse(a[0], out int id) || id < 1 || id == int.MaxValue || CategoryIndex(id) >= 0 || a[1].Trim() == "" || !bool.TryParse(a[2], out bool active)) continue;
+                bool duplicate = false;
+                for (int i = 0; i < catCount; i++) if (string.Equals(catNames[i], a[1], StringComparison.OrdinalIgnoreCase)) duplicate = true;
+                if (duplicate) continue;
+                catIds[catCount] = id; catNames[catCount] = a[1]; catActive[catCount] = active; catCount++;
+                if (id >= nextCatId) nextCatId = id + 1;
+            }
+            Console.WriteLine($"categories.txt: завантажено {catCount}.");
+        }
+        static bool SaveUsers()
+        {
+            string[] lines = new string[userCount];
+            for (int i = 0; i < userCount; i++) lines[i] = $"{userIds[i]};{logins[i]};{hashes[i]};{fullNames[i]};{roles[i]};{userActive[i]}";
+            return WriteLines("users.txt", lines);
+        }
+        static void LoadUsers()
+        {
+            if (!ReadLines("users.txt", out string[] lines)) return;
+            userCount = 0; nextUserId = 1;
+            foreach (string line in lines)
+            {
+                if (line.Trim() == "") continue;
+                if (userCount == UserCapacity) break;
+                string[] a = line.Split(';');
+                if (a.Length != 6 || !int.TryParse(a[0], out int id) || id < 1 || id == int.MaxValue || !int.TryParse(a[2], out int hash) || !bool.TryParse(a[5], out bool active) || (a[4] != "адміністратор" && a[4] != "користувач") || a[1].Trim() == "" || !LooksLikeName(a[3])) continue;
+                bool duplicate = false;
+                for (int i = 0; i < userCount; i++) if (userIds[i] == id || string.Equals(logins[i], a[1], StringComparison.OrdinalIgnoreCase)) duplicate = true;
+                if (duplicate) continue;
+                userIds[userCount] = id; logins[userCount] = a[1]; hashes[userCount] = hash; fullNames[userCount] = a[3]; roles[userCount] = a[4]; userActive[userCount] = active; userCount++;
+                if (id >= nextUserId) nextUserId = id + 1;
+            }
+            Console.WriteLine($"users.txt: завантажено {userCount}.");
+        }
+        static bool SaveAll()
+        {
+            bool a = SaveCategories(); bool b = SaveRecords(); bool c = SaveUsers();
+            return a && b && c;
+        }
+        static void LoadAll()
+        {
+            LoadCategories(); LoadRecords(); LoadUsers(); EnsureAdmin();
         }
     }
 }
