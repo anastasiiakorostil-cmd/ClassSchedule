@@ -13,7 +13,7 @@ namespace ClassSchedule
             Console.OutputEncoding = Encoding.UTF8;
             while (true)
             {
-                Console.WriteLine("1 — записи; 2 — додати; 3 — пошук; 4 — змінити; 5 — видалити;  9 — приклади; 0 — вихід");
+                Console.WriteLine("1 — записи; 2 — додати; 3 — пошук; 4 — змінити; 5 — видалити; 6 — підсумки;  9 — приклади; 0 — вихід");
                 switch (Console.ReadLine())
                 {
                     case "1": ShowLessons(); break;
@@ -21,6 +21,7 @@ namespace ClassSchedule
                     case "3": Search(); break;
                     case "4": EditLesson(); break;
                     case "5": DeleteLesson(); break;
+                    case "6": ShowSummary(); break;
                     case "9": FillExamples(); break;
                     case "0": return;
                     default: Console.WriteLine("Немає такого пункту."); break;
@@ -149,6 +150,32 @@ namespace ClassSchedule
                 days[i] = days[i + 1]; numbers[i] = numbers[i + 1]; rooms[i] = rooms[i + 1]; typeIds[i] = typeIds[i + 1];
             }
             count--; Console.WriteLine($"Видалено №{id}. Залишилося: {count}"); ShowLessons();
+        }
+        // Підсумки за один прохід записів
+        static void Calculate(out int total, out int min, out int max, out int minId, out int maxId, out double average, out string[] names, out int[] hours, out int teacherCount)
+        {
+            total = count; min = max = numbers[0]; minId = maxId = ids[0];
+            int sum = 0; names = new string[Capacity]; hours = new int[Capacity]; teacherCount = 0;
+            for (int i = 0; i < count; i++)
+            {
+                int n = numbers[i]; sum += n;
+                if (n < min) { min = n; minId = ids[i]; }
+                if (n > max) { max = n; maxId = ids[i]; }
+                int j = 0;
+                while (j < teacherCount && names[j].ToLower() != teachers[i].ToLower()) j++;
+                if (j == teacherCount) { names[j] = teachers[i]; teacherCount++; }
+                hours[j] += 2;
+            }
+            average = (double)sum / count;
+        }
+        static void ShowSummary()
+        {
+            if (count == 0) { Console.WriteLine("Сховище порожнє."); return; }
+            Calculate(out int total, out int min, out int max, out int minId, out int maxId, out double average, out string[] names, out int[] hours, out int teacherCount);
+            Console.WriteLine($"Записів: {total}");
+            Console.WriteLine($"Мінімум: {min}, код {minId}; максимум: {max}, код {maxId}");
+            Console.WriteLine($"Середній номер пари: {average:F2}");
+            for (int j = 0; j < teacherCount; j++) Console.WriteLine($"{names[j]}: {hours[j]} год.");
         }
     }
 }
