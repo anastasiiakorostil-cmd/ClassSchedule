@@ -11,50 +11,35 @@ namespace ClassSchedule
             Console.OutputEncoding = Encoding.UTF8;
             bool running = true;
 
-            // Головне меню
             while (running)
             {
-                Console.WriteLine("=== Розклад занять ===");
-                Console.WriteLine("1 — довідка");
-                Console.WriteLine("2 — таблиця тривалості занять");
-                Console.WriteLine("3 — навантаження викладачів");
-                Console.WriteLine("0 — вихід");
-                Console.Write("Ваш вибір: ");
-
+                ShowMenu();
                 string choice = Console.ReadLine();
                 Console.WriteLine();
 
                 switch (choice)
                 {
-                    case "1":
-                        ShowAbout();
-                        Pause();
-                        break;
-
-                    case "2":
-                        ShowTimeTable();
-                        Pause();
-                        break;
-
-                    case "3":
-                        ShowWorkloadTable();
-                        Pause();
-                        break;
-
-                    case "0":
-                        running = false;
-                        Console.WriteLine("До побачення.");
-                        break;
-
-                    default:
-                        Console.WriteLine("Немає такого пункту.");
-                        Pause();
-                        break;
+                    case "1": ShowAbout(); Pause(); break;
+                    case "2": ShowTimeTable(); Pause(); break;
+                    case "3": ShowWorkloadTable(); Pause(); break;
+                    case "0": running = false; break;
+                    default: Console.WriteLine("Немає такого пункту."); Pause(); break;
                 }
             }
+
+            Console.WriteLine("До побачення.");
         }
 
-        // Довідка про програму
+        static void ShowMenu()
+        {
+            Console.WriteLine("=== Розклад занять ===");
+            Console.WriteLine("1 — довідка");
+            Console.WriteLine("2 — таблиця тривалості занять");
+            Console.WriteLine("3 — навантаження викладачів");
+            Console.WriteLine("0 — вихід");
+            Console.Write("Ваш вибір: ");
+        }
+
         static void ShowAbout()
         {
             Console.WriteLine("Тема 11. Розклад занять");
@@ -69,14 +54,13 @@ namespace ClassSchedule
             Console.WriteLine("Код типу заняття — int");
         }
 
-        // Таблиця тривалості занять
         static void ShowTimeTable()
         {
             double from = 0.5;
             double to = 5.0;
+            double step;
 
             Console.Write("Введіть крок: ");
-            double step;
 
             if (!double.TryParse(Console.ReadLine(), out step)
                 || !(step >= 0.1 && step <= 0.5))
@@ -94,7 +78,6 @@ namespace ClassSchedule
             }
         }
 
-        // Таблиця навантаження викладачів
         static void ShowWorkloadTable()
         {
             int rows;
@@ -121,39 +104,29 @@ namespace ClassSchedule
             int total = 0;
 
             Console.WriteLine("\nУмовне навантаження в академічних годинах");
-
-            // Заголовок таблиці
             Console.Write($"{"Викладач",12}");
 
             for (int col = 1; col <= cols; col++)
-            {
                 Console.Write($"{"День " + col,9}");
-            }
 
             Console.WriteLine($"{"Разом",9}");
 
-            // Рядки та стовпці таблиці
             for (int row = 1; row <= rows; row++)
             {
                 int rowSum = 0;
-
                 Console.Write($"{row,12}");
 
                 for (int col = 1; col <= cols; col++)
                 {
                     int hours = ((row + col) % 3 + 1) * 2;
-
                     Console.Write($"{hours,9}");
-
                     rowSum += hours;
                 }
 
                 Console.WriteLine($"{rowSum,9}");
-
                 total += rowSum;
             }
 
-            // Підсумки стовпців
             Console.Write($"{"Разом",12}");
 
             for (int col = 1; col <= cols; col++)
@@ -161,20 +134,14 @@ namespace ClassSchedule
                 int colSum = 0;
 
                 for (int row = 1; row <= rows; row++)
-                {
-                    int hours = ((row + col) % 3 + 1) * 2;
-
-                    colSum += hours;
-                }
+                    colSum += ((row + col) % 3 + 1) * 2;
 
                 Console.Write($"{colSum,9}");
             }
 
-            // Загальний підсумок
             Console.WriteLine($"{total,9}");
         }
 
-        // Пауза та очищення екрана
         static void Pause()
         {
             Console.WriteLine("\nНатисніть будь-яку клавішу...");
