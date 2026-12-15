@@ -755,7 +755,12 @@ namespace ClassSchedule
             Console.WriteLine("1 — експорт; 2 — імпорт");
             string choice = Console.ReadLine();
             if (choice == "1") ExportCsv();
-            else if (choice == "2") ImportCsv(false);
+            else if (choice == "2")
+            {
+                int mode = ReadInt("1 — додати; 2 — замінити: ", 1, 2);
+                if (mode == 2 && dirty && !ConfirmExit()) return;
+                ImportCsv(mode == 2);
+            }
         }
 
     }
