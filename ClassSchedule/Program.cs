@@ -5,8 +5,10 @@ namespace ClassSchedule
 {
     internal class Program
     {
+        // Місткість сховища
         const int Capacity = 100;
 
+        // Паралельні масиви
         static int[] ids = new int[Capacity];
         static string[] subjects = new string[Capacity];
         static string[] teachers = new string[Capacity];
@@ -16,6 +18,7 @@ namespace ClassSchedule
         static string[] rooms = new string[Capacity];
         static int[] typeIds = new int[Capacity];
 
+        // Кількість записів та наступний код
         static int count = 0;
         static int nextId = 1;
 
@@ -42,6 +45,7 @@ namespace ClassSchedule
             }
         }
 
+        // Головне меню
         static void ShowMenu()
         {
             Console.WriteLine("=== Розклад занять ===");
@@ -52,6 +56,7 @@ namespace ClassSchedule
             Console.Write("Ваш вибір: ");
         }
 
+        // Введення непорожнього рядка
         static string ReadText(string prompt)
         {
             while (true)
@@ -66,6 +71,7 @@ namespace ClassSchedule
             }
         }
 
+        // Введення цілого числа
         static int ReadInt(string prompt, int min, int max)
         {
             while (true)
@@ -80,6 +86,7 @@ namespace ClassSchedule
             }
         }
 
+        // Перевірка дня тижня
         static string ReadDay()
         {
             while (true)
@@ -96,6 +103,7 @@ namespace ClassSchedule
             }
         }
 
+        // Додавання запису з клавіатури
         static void AddLesson()
         {
             if (count == Capacity)
@@ -118,6 +126,7 @@ namespace ClassSchedule
             Console.WriteLine($"Додано запис №{ids[count - 1]}.");
         }
 
+        // Збереження полів у масиви
         static void SaveLesson(string subject, string teacher,
             string group, string day, int number,
             string room, int typeId)
@@ -138,6 +147,7 @@ namespace ClassSchedule
             nextId++;
         }
 
+        // Виведення всіх записів
         static void ShowLessons()
         {
             if (count == 0)
@@ -160,8 +170,54 @@ namespace ClassSchedule
             }
 
             Console.WriteLine($"\nЗаписів: {count}");
+
+            ShowWorkload();
         }
 
+        // Обчислення годин одного викладача
+        static int CalculateWorkload(string[] teachers,
+            int count, string teacher)
+        {
+            int hours = 0;
+
+            for (int i = 0; i < count; i++)
+            {
+                if (teachers[i].ToLower() == teacher.ToLower())
+                    hours += 2;
+            }
+
+            return hours;
+        }
+
+        // Виведення тижневого навантаження
+        static void ShowWorkload()
+        {
+            Console.WriteLine("\nНавантаження за тиждень:");
+            Console.WriteLine($"{"Викладач",-18} {"Години",8}");
+
+            for (int i = 0; i < count; i++)
+            {
+                bool repeated = false;
+
+                for (int j = 0; j < i; j++)
+                {
+                    if (teachers[j].ToLower() ==
+                        teachers[i].ToLower())
+                        repeated = true;
+                }
+
+                if (!repeated)
+                {
+                    int hours = CalculateWorkload(
+                        teachers, count, teachers[i]);
+
+                    Console.WriteLine(
+                        $"{teachers[i],-18} {hours,8}");
+                }
+            }
+        }
+
+        // Заповнення готовими записами
         static void FillExamples()
         {
             if (Capacity - count < 6)
