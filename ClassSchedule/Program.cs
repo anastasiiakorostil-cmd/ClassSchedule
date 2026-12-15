@@ -148,19 +148,40 @@ namespace ClassSchedule
         static void ShowGrid()
         {
             if (catCount == 0 || count == 0) { Console.WriteLine("Немає даних для таблиці."); return; }
-            PrintGrid(BuildGrid(false));
+            int mode = ReadInt("1 — кількість; 2 — сума номерів пар: ", 1, 2);
+            PrintGrid(BuildGrid(mode == 2));
         }
+        // Виведення сітки та підсумків по краях
         static void PrintGrid(int[,] grid)
         {
+            int[] colTotals = new int[grid.GetLength(1)];
+            int grandTotal = 0;
             Console.Write($"{"Тип заняття",-18}");
             for (int j = 0; j < grid.GetLength(1); j++) Console.Write($"{shortDays[j],5}");
-            Console.WriteLine();
+            Console.WriteLine($"{"Разом",7}");
             for (int i = 0; i < grid.GetLength(0); i++)
             {
+                int rowTotal = 0;
                 Console.Write($"{catNames[i],-18}");
-                for (int j = 0; j < grid.GetLength(1); j++) Console.Write($"{grid[i, j],5}");
-                Console.WriteLine();
+                for (int j = 0; j < grid.GetLength(1); j++)
+                {
+                    Console.Write($"{grid[i, j],5}");
+                    rowTotal += grid[i, j];
+                    colTotals[j] += grid[i, j];
+                }
+                Console.WriteLine($"{rowTotal,7}");
+                grandTotal += rowTotal;
             }
+            int colSum = 0;
+            Console.Write($"{"Разом",-18}");
+            for (int j = 0; j < colTotals.Length; j++)
+            {
+                Console.Write($"{colTotals[j],5}");
+                colSum += colTotals[j];
+            }
+            Console.WriteLine($"{grandTotal,7}");
+            Console.WriteLine($"Сума рядків: {grandTotal}; сума стовпців: {colSum}");
+            Console.WriteLine(grandTotal == colSum ? "Підсумки збігаються." : "Помилка підсумків.");
         }
         static string ReadText(string prompt)
         {
