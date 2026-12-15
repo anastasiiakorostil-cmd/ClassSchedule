@@ -37,7 +37,7 @@ namespace ClassSchedule
                         break;
 
                     case "3":
-                        Console.WriteLine("Поки не зроблено.");
+                        ShowWorkloadTable();
                         Pause();
                         break;
 
@@ -92,6 +92,86 @@ namespace ClassSchedule
                 double y = x * 2;
                 Console.WriteLine($"{x,10:F2}{y,12:F2}");
             }
+        }
+
+        // Таблиця навантаження викладачів
+        static void ShowWorkloadTable()
+        {
+            int rows;
+            int cols;
+
+            Console.Write("Кількість викладачів (1-100): ");
+
+            if (!int.TryParse(Console.ReadLine(), out rows)
+                || rows <= 0 || rows > 100)
+            {
+                Console.WriteLine("Неправильна кількість викладачів.");
+                return;
+            }
+
+            Console.Write("Кількість днів (1-7): ");
+
+            if (!int.TryParse(Console.ReadLine(), out cols)
+                || cols <= 0 || cols > 7)
+            {
+                Console.WriteLine("Неправильна кількість днів.");
+                return;
+            }
+
+            int total = 0;
+
+            Console.WriteLine("\nУмовне навантаження в академічних годинах");
+
+            // Заголовок таблиці
+            Console.Write($"{"Викладач",12}");
+
+            for (int col = 1; col <= cols; col++)
+            {
+                Console.Write($"{"День " + col,9}");
+            }
+
+            Console.WriteLine($"{"Разом",9}");
+
+            // Рядки та стовпці таблиці
+            for (int row = 1; row <= rows; row++)
+            {
+                int rowSum = 0;
+
+                Console.Write($"{row,12}");
+
+                for (int col = 1; col <= cols; col++)
+                {
+                    int hours = ((row + col) % 3 + 1) * 2;
+
+                    Console.Write($"{hours,9}");
+
+                    rowSum += hours;
+                }
+
+                Console.WriteLine($"{rowSum,9}");
+
+                total += rowSum;
+            }
+
+            // Підсумки стовпців
+            Console.Write($"{"Разом",12}");
+
+            for (int col = 1; col <= cols; col++)
+            {
+                int colSum = 0;
+
+                for (int row = 1; row <= rows; row++)
+                {
+                    int hours = ((row + col) % 3 + 1) * 2;
+
+                    colSum += hours;
+                }
+
+                Console.Write($"{colSum,9}");
+            }
+
+            // Загальний підсумок
+            Console.WriteLine($"{total,9}");
         }
 
         // Пауза та очищення екрана
