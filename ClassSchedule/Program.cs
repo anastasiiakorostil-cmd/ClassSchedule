@@ -52,6 +52,16 @@ namespace ClassSchedule
                         Pause();
                         break;
 
+                    case "6":
+                        ShowStatistics(values, count);
+                        Pause();
+                        break;
+
+                    case "7":
+                        ShowExperiment();
+                        Pause();
+                        break;
+
                     case "0":
                         running = false;
                         break;
@@ -74,6 +84,8 @@ namespace ClassSchedule
             Console.WriteLine("3 — навантаження викладачів");
             Console.WriteLine("4 — додати значення");
             Console.WriteLine("5 — показати значення");
+            Console.WriteLine("6 — показати статистику");
+            Console.WriteLine("7 — дослід з параметрами");
             Console.WriteLine("0 — вихід");
             Console.Write("Ваш вибір: ");
         }
@@ -188,7 +200,6 @@ namespace ClassSchedule
             Console.WriteLine($"{total,9}");
         }
 
-        // Додавання значення до масиву
         static void AddValue(double[] values, ref int count, double value)
         {
             if (count == values.Length)
@@ -203,7 +214,6 @@ namespace ClassSchedule
             Console.WriteLine("Значення додано.");
         }
 
-        // Виведення заповнених елементів
         static void PrintValues(double[] values, int count)
         {
             if (count == 0)
@@ -216,6 +226,70 @@ namespace ClassSchedule
 
             for (int i = 0; i < count; i++)
                 Console.WriteLine($"{i + 1,8}{values[i],12:F2}");
+        }
+
+        // Пошук найбільшого значення та його номера
+        static void FindMax(double[] values, int count,
+            out double max, out int number)
+        {
+            max = 0;
+            number = 0;
+
+            if (count == 0)
+                return;
+
+            max = values[0];
+            number = 1;
+
+            for (int i = 1; i < count; i++)
+            {
+                if (values[i] > max)
+                {
+                    max = values[i];
+                    number = i + 1;
+                }
+            }
+        }
+
+        static void ShowStatistics(double[] values, int count)
+        {
+            if (count == 0)
+            {
+                Console.WriteLine("Масив порожній.");
+                return;
+            }
+
+            FindMax(values, count, out double max, out int number);
+
+            Console.WriteLine($"Кількість значень: {count}");
+            Console.WriteLine($"Найбільше значення: {max:F2}");
+            Console.WriteLine($"Номер значення: {number}");
+        }
+
+        // Зміна копії числа
+        static void ChangeNumber(int number)
+        {
+            number = number + 10;
+        }
+
+        // Зміна елемента масиву
+        static void ChangeArray(int[] numbers)
+        {
+            numbers[0] = numbers[0] + 10;
+        }
+
+        static void ShowExperiment()
+        {
+            int number = 5;
+            int[] numbers = { 5 };
+
+            Console.WriteLine($"Число до виклику: {number}");
+            ChangeNumber(number);
+            Console.WriteLine($"Число після виклику: {number}");
+
+            Console.WriteLine($"Масив до виклику: {numbers[0]}");
+            ChangeArray(numbers);
+            Console.WriteLine($"Масив після виклику: {numbers[0]}");
         }
 
         static void Pause()
