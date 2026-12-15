@@ -19,6 +19,7 @@ namespace ClassSchedule
         static string[] logins = new string[UserCapacity], fullNames = new string[UserCapacity], roles = new string[UserCapacity];
         static bool[] userActive = new bool[UserCapacity];
         static int userCount = 0, nextUserId = 1, currentUser = -1;
+        static bool dirty = false;
         static void Main()
         {
             Console.OutputEncoding = Encoding.UTF8;
@@ -32,7 +33,7 @@ namespace ClassSchedule
             {
                 Console.WriteLine("1 — вхід; 2 — реєстрація; 0 — вихід");
                 string choice = Console.ReadLine();
-                if (choice == "0") return;
+                if (choice == "0") { if (ConfirmExit()) return; else continue; }
                 if (choice == "2") Register();
                 else if (choice == "1")
                 {
@@ -62,7 +63,7 @@ namespace ClassSchedule
                     case "6": ShowGrid(); break;
                     case "12": ShowSummary(); break;
                     case "7": if (IsAdmin()) SaveAll(); break;
-                    case "8": if (IsAdmin()) { LoadAll(); return; } break;
+                    case "8": if (IsAdmin() && ConfirmExit()) { LoadAll(); return; } break;
                     case "13": CategoryMenu(); break;
                     case "9": FillExamples(); break;
                     case "10": if (IsAdmin()) ShowCodes(); break;
@@ -103,7 +104,7 @@ namespace ClassSchedule
             userIds[userCount] = nextUserId++;
             logins[userCount] = login; hashes[userCount] = hash;
             fullNames[userCount] = name; roles[userCount] = role;
-            userActive[userCount] = true; userCount++;
+            userActive[userCount] = true; userCount++; dirty = true;
         }
         static void EnsureAdmin()
         {
@@ -161,7 +162,7 @@ namespace ClassSchedule
             string first = ReadPassword("Новий пароль: ");
             string second = ReadPassword("Повторіть пароль: ");
             if (first.Length < 4 || first != second) { Console.WriteLine("Паролі не збігаються або закороткі."); return; }
-            hashes[currentUser] = PasswordHash(first); Console.WriteLine("Пароль змінено.");
+            hashes[currentUser] = PasswordHash(first); dirty = true; Console.WriteLine("Пароль змінено.");
         }
         // Збереження позиції довідника
         static void SaveCategory(string name)
@@ -169,7 +170,7 @@ namespace ClassSchedule
             catIds[catCount] = nextCatId++;
             catNames[catCount] = name;
             catActive[catCount] = true;
-            catCount++;
+            catCount++; dirty = true;
         }
         static int CategoryIndex(int id)
         {
@@ -217,7 +218,7 @@ namespace ClassSchedule
             ShowCategories(false);
             int i = CategoryIndex(ReadInt("Код типу: ", 1, int.MaxValue));
             if (i == -1) { Console.WriteLine("Типу немає."); return; }
-            catActive[i] = false;
+            catActive[i] = false; dirty = true;
             Console.WriteLine("Тип вимкнено.");
         }
         static void CategoryMenu()
@@ -354,7 +355,7 @@ namespace ClassSchedule
         }
         static void SaveLesson(string subject, string teacher, string group, string day, int number, string room, int type)
         {
-            ids[count] = nextId++; subjects[count] = subject; teachers[count] = teacher; groups[count] = group; days[count] = day; numbers[count] = number; rooms[count] = room; typeIds[count] = type; count++;
+            ids[count] = nextId++; subjects[count] = subject; teachers[count] = teacher; groups[count] = group; days[count] = day; numbers[count] = number; rooms[count] = room; typeIds[count] = type; count++; dirty = true;
         }
         static void AddLesson()
         {
@@ -484,7 +485,7 @@ namespace ClassSchedule
             numbers[i] = EditInt("Пара", numbers[i], 1, 8);
             rooms[i] = EditText("Аудиторія", rooms[i]);
             typeIds[i] = EditCategory(typeIds[i]);
-            Console.WriteLine("Запис змінено."); Header(); PrintRow(i);
+            dirty = true; Console.WriteLine("Запис змінено."); Header(); PrintRow(i);
         }
         // Зсув усіх паралельних масивів
         static void DeleteLesson()
@@ -500,7 +501,7 @@ namespace ClassSchedule
                 ids[i] = ids[i + 1]; subjects[i] = subjects[i + 1]; teachers[i] = teachers[i + 1]; groups[i] = groups[i + 1];
                 days[i] = days[i + 1]; numbers[i] = numbers[i + 1]; rooms[i] = rooms[i + 1]; typeIds[i] = typeIds[i + 1];
             }
-            count--; Console.WriteLine($"Видалено №{id}. Залишилося: {count}"); ShowLessons();
+            count--; dirty = true; Console.WriteLine($"Видалено №{id}. Залишилося: {count}"); ShowLessons();
         }
         // Підсумки за один прохід записів
         static void Calculate(out int total, out int min, out int max, out int minId, out int maxId, out double average, out string[] names, out int[] hours, out int teacherCount)
@@ -630,11 +631,20 @@ namespace ClassSchedule
         static bool SaveAll()
         {
             bool a = SaveCategories(); bool b = SaveRecords(); bool c = SaveUsers();
+            if (a && b && c) dirty = false;
             return a && b && c;
         }
         static void LoadAll()
         {
-            LoadCategories(); LoadRecords(); LoadUsers(); EnsureAdmin();
+            LoadCategories(); LoadRecords(); LoadUsers(); dirty = false; EnsureAdmin();
+        }
+        static bool ConfirmExit()
+        {
+            if (!dirty) return true;
+            Console.Write("Є незбережені зміни. Зберегти? (так/ні): ");
+            string answer = Normalize(Console.ReadLine()).ToLower();
+            if (answer == "так") return SaveAll();
+            return answer == "ні";
         }
     }
 }
