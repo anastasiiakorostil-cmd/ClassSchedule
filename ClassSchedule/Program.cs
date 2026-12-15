@@ -30,6 +30,7 @@ namespace ClassSchedule
             Console.WriteLine("До побачення.");
         }
 
+        // Головне меню
         static void ShowMenu()
         {
             Console.WriteLine("=== Розклад занять ===");
@@ -40,6 +41,7 @@ namespace ClassSchedule
             Console.Write("Ваш вибір: ");
         }
 
+        // Інформація про проєкт
         static void ShowAbout()
         {
             Console.WriteLine("Тема 11. Розклад занять");
@@ -54,27 +56,67 @@ namespace ClassSchedule
             Console.WriteLine("Код типу заняття — int");
         }
 
+        // Введення дробового числа
+        static double ReadDouble(string prompt, double min, double max)
+        {
+            while (true)
+            {
+                Console.Write(prompt);
+                double number;
+
+                if (!double.TryParse(Console.ReadLine(), out number))
+                {
+                    Console.WriteLine("Введіть число.");
+                }
+                else if (!(number >= min && number <= max))
+                {
+                    Console.WriteLine($"Число має бути від {min} до {max}.");
+                }
+                else
+                {
+                    return number;
+                }
+            }
+        }
+
+        // Введення цілого числа
+        static int ReadInt(string prompt, int min, int max)
+        {
+            while (true)
+            {
+                Console.Write(prompt);
+                int number;
+
+                if (!int.TryParse(Console.ReadLine(), out number))
+                {
+                    Console.WriteLine("Введіть ціле число.");
+                }
+                else if (number < min || number > max)
+                {
+                    Console.WriteLine($"Число має бути від {min} до {max}.");
+                }
+                else
+                {
+                    return number;
+                }
+            }
+        }
+
+        // Обчислення тривалості занять
         static double CalculateDuration(double pairs, double hours)
         {
             return pairs * hours;
         }
 
+        // Введення кроку табулювання
         static void ShowTimeTable()
         {
-            double step;
-
-            Console.Write("Введіть крок: ");
-
-            if (!double.TryParse(Console.ReadLine(), out step)
-                || !(step >= 0.1 && step <= 0.5))
-            {
-                Console.WriteLine("Неправильний крок.");
-                return;
-            }
+            double step = ReadDouble("Введіть крок: ", 0.1, 0.5);
 
             PrintTimeTable(0.5, 5.0, step);
         }
 
+        // Табулювання функції
         static void PrintTimeTable(double from, double to, double step)
         {
             Console.WriteLine($"{"Пари",10}{"Години",12}");
@@ -86,37 +128,22 @@ namespace ClassSchedule
             }
         }
 
+        // Обчислення умовного навантаження
         static int CalculateWorkload(int row, int col)
         {
             return ((row + col) % 3 + 1) * 2;
         }
 
+        // Введення розмірів таблиці
         static void ShowWorkloadTable()
         {
-            int rows;
-            int cols;
-
-            Console.Write("Кількість викладачів (1-100): ");
-
-            if (!int.TryParse(Console.ReadLine(), out rows)
-                || rows <= 0 || rows > 100)
-            {
-                Console.WriteLine("Неправильна кількість викладачів.");
-                return;
-            }
-
-            Console.Write("Кількість днів (1-7): ");
-
-            if (!int.TryParse(Console.ReadLine(), out cols)
-                || cols <= 0 || cols > 7)
-            {
-                Console.WriteLine("Неправильна кількість днів.");
-                return;
-            }
+            int rows = ReadInt("Кількість викладачів (1-100): ", 1, 100);
+            int cols = ReadInt("Кількість днів (1-7): ", 1, 7);
 
             PrintWorkloadTable(rows, cols);
         }
 
+        // Побудова таблиці навантаження
         static void PrintWorkloadTable(int rows, int cols)
         {
             int total = 0;
@@ -160,6 +187,7 @@ namespace ClassSchedule
             Console.WriteLine($"{total,9}");
         }
 
+        // Пауза та очищення екрана
         static void Pause()
         {
             Console.WriteLine("\nНатисніть будь-яку клавішу...");
