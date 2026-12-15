@@ -62,6 +62,21 @@ namespace ClassSchedule
                         Pause();
                         break;
 
+                    case "8":
+                        PrintValues(values, count);
+
+                        if (count > 0)
+                        {
+                            int number = ReadInt("Номер для видалення: ",
+                                int.MinValue, int.MaxValue);
+
+                            RemoveAt(values, ref count, number);
+                            PrintValues(values, count);
+                        }
+
+                        Pause();
+                        break;
+
                     case "0":
                         running = false;
                         break;
@@ -86,6 +101,7 @@ namespace ClassSchedule
             Console.WriteLine("5 — показати значення");
             Console.WriteLine("6 — показати статистику");
             Console.WriteLine("7 — дослід з параметрами");
+            Console.WriteLine("8 — видалити за номером");
             Console.WriteLine("0 — вихід");
             Console.Write("Ваш вибір: ");
         }
@@ -104,6 +120,7 @@ namespace ClassSchedule
             Console.WriteLine("Код типу заняття — int");
         }
 
+        // Введення дробового числа
         static double ReadDouble(string prompt, double min, double max)
         {
             while (true)
@@ -120,6 +137,7 @@ namespace ClassSchedule
             }
         }
 
+        // Введення цілого числа
         static int ReadInt(string prompt, int min, int max)
         {
             while (true)
@@ -200,6 +218,7 @@ namespace ClassSchedule
             Console.WriteLine($"{total,9}");
         }
 
+        // Додавання значення до масиву
         static void AddValue(double[] values, ref int count, double value)
         {
             if (count == values.Length)
@@ -214,6 +233,7 @@ namespace ClassSchedule
             Console.WriteLine("Значення додано.");
         }
 
+        // Виведення заповнених елементів
         static void PrintValues(double[] values, int count)
         {
             if (count == 0)
@@ -251,6 +271,7 @@ namespace ClassSchedule
             }
         }
 
+        // Виведення статистики
         static void ShowStatistics(double[] values, int count)
         {
             if (count == 0)
@@ -278,6 +299,7 @@ namespace ClassSchedule
             numbers[0] = numbers[0] + 10;
         }
 
+        // Дослід з параметрами
         static void ShowExperiment()
         {
             int number = 5;
@@ -290,6 +312,26 @@ namespace ClassSchedule
             Console.WriteLine($"Масив до виклику: {numbers[0]}");
             ChangeArray(numbers);
             Console.WriteLine($"Масив після виклику: {numbers[0]}");
+        }
+
+        // Видалення значення за номером
+        static void RemoveAt(double[] values, ref int count, int index)
+        {
+            if (index < 1 || index > count)
+            {
+                Console.WriteLine("Неправильний номер.");
+                return;
+            }
+
+            for (int i = index - 1; i < count - 1; i++)
+            {
+                values[i] = values[i + 1];
+            }
+
+            count--;
+            values[count] = 0;
+
+            Console.WriteLine("Значення видалено.");
         }
 
         static void Pause()
