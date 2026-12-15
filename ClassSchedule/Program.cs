@@ -8,12 +8,19 @@ namespace ClassSchedule
         static int[] ids = new int[Capacity], numbers = new int[Capacity], typeIds = new int[Capacity];
         static string[] subjects = new string[Capacity], teachers = new string[Capacity], groups = new string[Capacity], days = new string[Capacity], rooms = new string[Capacity];
         static int count = 0, nextId = 1;
+        const int CatCapacity = 20;
+        static int[] catIds = new int[CatCapacity];
+        static string[] catNames = new string[CatCapacity];
+        static bool[] catActive = new bool[CatCapacity];
+        static int catCount = 0, nextCatId = 1;
         static void Main()
         {
             Console.OutputEncoding = Encoding.UTF8;
+            SaveCategory("Лекція"); SaveCategory("Практична");
+            SaveCategory("Лабораторна"); SaveCategory("Семінар");
             while (true)
             {
-                Console.WriteLine("1 — записи; 2 — додати; 3 — пошук; 4 — змінити; 5 — видалити; 6 — підсумки;  9 — приклади; 0 — вихід");
+                Console.WriteLine("1 — записи; 2 — додати; 3 — пошук; 4 — змінити; 5 — видалити; 8 — підсумки; 7 — довідник; 9 — приклади; 0 — вихід");
                 switch (Console.ReadLine())
                 {
                     case "1": ShowLessons(); break;
@@ -21,13 +28,103 @@ namespace ClassSchedule
                     case "3": Search(); break;
                     case "4": EditLesson(); break;
                     case "5": DeleteLesson(); break;
-                    case "6": ShowSummary(); break;
+                    case "8": ShowSummary(); break;
+                    case "7": CategoryMenu(); break;
                     case "9": FillExamples(); break;
                     case "0": return;
                     default: Console.WriteLine("Немає такого пункту."); break;
                 }
                 Console.WriteLine("Натисніть будь-яку клавішу...");
                 Console.ReadKey(true); Console.Clear();
+            }
+        }
+        // Збереження позиції довідника
+        static void SaveCategory(string name)
+        {
+            catIds[catCount] = nextCatId++;
+            catNames[catCount] = name;
+            catActive[catCount] = true;
+            catCount++;
+        }
+        static int CategoryIndex(int id)
+        {
+            for (int i = 0; i < catCount; i++)
+                if (catIds[i] == id) return i;
+            return -1;
+        }
+        static string CategoryName(int id)
+        {
+            int i = CategoryIndex(id);
+            return i == -1 ? "(невідома)" : catNames[i];
+        }
+        // Додавання унікальної назви
+        static void AddCategory()
+        {
+            if (catCount == CatCapacity) { Console.WriteLine("Довідник заповнений."); return; }
+            string name = ReadText("Назва типу: ");
+            for (int i = 0; i < catCount; i++)
+                if (catNames[i].ToLower() == name.ToLower())
+                { Console.WriteLine("Така назва вже є."); return; }
+            SaveCategory(name);
+            Console.WriteLine("Тип додано.");
+        }
+        static void ShowCategories(bool onlyActive)
+        {
+            if (catCount == 0) { Console.WriteLine("Довідник порожній."); return; }
+            for (int i = 0; i < catCount; i++)
+                if (!onlyActive || catActive[i])
+                    Console.WriteLine($"{catIds[i]} — {catNames[i]} ({(catActive[i] ? "активний" : "вимкнений")})");
+        }
+        static bool IsActive(int id)
+        {
+            int i = CategoryIndex(id);
+            return i >= 0 && catActive[i];
+        }
+        static bool HasActive()
+        {
+            for (int i = 0; i < catCount; i++) if (catActive[i]) return true;
+            return false;
+        }
+        static void DisableCategory()
+        {
+            ShowCategories(false);
+            int i = CategoryIndex(ReadInt("Код типу: ", 1, int.MaxValue));
+            if (i == -1) { Console.WriteLine("Типу немає."); return; }
+            catActive[i] = false;
+            Console.WriteLine("Тип вимкнено.");
+        }
+        static void CategoryMenu()
+        {
+            Console.WriteLine("1 — перегляд; 2 — додати; 3 — вимкнути");
+            switch (Console.ReadLine())
+            {
+                case "1": ShowCategories(false); break;
+                case "2": AddCategory(); break;
+                case "3": DisableCategory(); break;
+                default: Console.WriteLine("Немає такого пункту."); break;
+            }
+        }
+        static int ReadCategory()
+        {
+            ShowCategories(true);
+            while (true)
+            {
+                int id = ReadInt("Код типу: ", 1, int.MaxValue);
+                if (IsActive(id)) return id;
+                Console.WriteLine("Оберіть активний тип.");
+            }
+        }
+        static int EditCategory(int old)
+        {
+            ShowCategories(true);
+            while (true)
+            {
+                Console.Write($"Тип [{CategoryName(old)}]: ");
+                string s = Console.ReadLine().Trim();
+                if (s == "") return old;
+                int id;
+                if (int.TryParse(s, out id) && IsActive(id)) return id;
+                Console.WriteLine("Оберіть активний тип.");
             }
         }
         static string ReadText(string prompt)
@@ -53,13 +150,14 @@ namespace ClassSchedule
         static void AddLesson()
         {
             if (count == Capacity) { Console.WriteLine("Сховище заповнене."); return; }
-            SaveLesson(ReadText("Дисципліна: "), ReadText("Викладач: "), ReadText("Група: "), ReadDay(), ReadInt("Пара: ", 1, 8), ReadText("Аудиторія: "), ReadInt("Тип: ", 1, 3));
+            if (!HasActive()) { Console.WriteLine("Немає активних типів."); return; }
+            SaveLesson(ReadText("Дисципліна: "), ReadText("Викладач: "), ReadText("Група: "), ReadDay(), ReadInt("Пара: ", 1, 8), ReadText("Аудиторія: "), ReadCategory());
             Console.WriteLine("Запис додано.");
         }
         static void Header() { Console.WriteLine("Код  Дисципліна        Викладач     Група    День         Пара Ауд. Тип"); }
         static void PrintRow(int i)
         {
-            Console.WriteLine($"{ids[i],3}  {subjects[i],-17} {teachers[i],-12} {groups[i],-8} {days[i],-12} {numbers[i],4} {rooms[i],4} {typeIds[i],3}");
+            Console.WriteLine($"{ids[i],3}  {subjects[i],-17} {teachers[i],-12} {groups[i],-8} {days[i],-12} {numbers[i],4} {rooms[i],4} {CategoryName(typeIds[i])}");
         }
         static void ShowLessons()
         {
@@ -68,6 +166,7 @@ namespace ClassSchedule
         }
         static void FillExamples()
         {
+            if (!IsActive(1) || !IsActive(2) || !IsActive(3)) { Console.WriteLine("Для прикладів потрібні активні типи 1–3."); return; }
             if (Capacity - count < 6) { Console.WriteLine("Недостатньо місця."); return; }
             SaveLesson("Математика", "Коваль", "КН-21", "понеділок", 1, "201", 1);
             SaveLesson("Інформатика", "Бондар", "КН-21", "понеділок", 2, "205", 2);
@@ -133,7 +232,7 @@ namespace ClassSchedule
             }
             numbers[i] = EditInt("Пара", numbers[i], 1, 8);
             rooms[i] = EditText("Аудиторія", rooms[i]);
-            typeIds[i] = EditInt("Тип", typeIds[i], 1, 3);
+            typeIds[i] = EditCategory(typeIds[i]);
             Console.WriteLine("Запис змінено."); Header(); PrintRow(i);
         }
         // Зсув усіх паралельних масивів
