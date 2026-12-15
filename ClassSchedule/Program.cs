@@ -9,6 +9,9 @@ namespace ClassSchedule
         static void Main(string[] args)
         {
             Console.OutputEncoding = Encoding.UTF8;
+
+            double[] values = new double[100];
+            int count = 0;
             bool running = true;
 
             while (running)
@@ -19,29 +22,62 @@ namespace ClassSchedule
 
                 switch (choice)
                 {
-                    case "1": ShowAbout(); Pause(); break;
-                    case "2": ShowTimeTable(); Pause(); break;
-                    case "3": ShowWorkloadTable(); Pause(); break;
-                    case "0": running = false; break;
-                    default: Console.WriteLine("Немає такого пункту."); Pause(); break;
+                    case "1":
+                        ShowAbout();
+                        Pause();
+                        break;
+
+                    case "2":
+                        double step = ReadDouble("Введіть крок: ", 0.1, 0.5);
+                        PrintTimeTable(0.5, 5.0, step);
+                        Pause();
+                        break;
+
+                    case "3":
+                        int rows = ReadInt("Кількість викладачів: ", 1, 100);
+                        int cols = ReadInt("Кількість днів: ", 1, 7);
+                        PrintWorkloadTable(rows, cols);
+                        Pause();
+                        break;
+
+                    case "4":
+                        double value = ReadDouble("Введіть кількість годин: ", 0, 168);
+                        AddValue(values, ref count, value);
+                        Console.WriteLine($"Кількість значень: {count}");
+                        Pause();
+                        break;
+
+                    case "5":
+                        PrintValues(values, count);
+                        Pause();
+                        break;
+
+                    case "0":
+                        running = false;
+                        break;
+
+                    default:
+                        Console.WriteLine("Немає такого пункту.");
+                        Pause();
+                        break;
                 }
             }
 
             Console.WriteLine("До побачення.");
         }
 
-        // Головне меню
         static void ShowMenu()
         {
             Console.WriteLine("=== Розклад занять ===");
             Console.WriteLine("1 — довідка");
             Console.WriteLine("2 — таблиця тривалості занять");
             Console.WriteLine("3 — навантаження викладачів");
+            Console.WriteLine("4 — додати значення");
+            Console.WriteLine("5 — показати значення");
             Console.WriteLine("0 — вихід");
             Console.Write("Ваш вибір: ");
         }
 
-        // Інформація про проєкт
         static void ShowAbout()
         {
             Console.WriteLine("Тема 11. Розклад занять");
@@ -56,7 +92,6 @@ namespace ClassSchedule
             Console.WriteLine("Код типу заняття — int");
         }
 
-        // Введення дробового числа
         static double ReadDouble(string prompt, double min, double max)
         {
             while (true)
@@ -65,21 +100,14 @@ namespace ClassSchedule
                 double number;
 
                 if (!double.TryParse(Console.ReadLine(), out number))
-                {
                     Console.WriteLine("Введіть число.");
-                }
                 else if (!(number >= min && number <= max))
-                {
                     Console.WriteLine($"Число має бути від {min} до {max}.");
-                }
                 else
-                {
                     return number;
-                }
             }
         }
 
-        // Введення цілого числа
         static int ReadInt(string prompt, int min, int max)
         {
             while (true)
@@ -88,35 +116,19 @@ namespace ClassSchedule
                 int number;
 
                 if (!int.TryParse(Console.ReadLine(), out number))
-                {
                     Console.WriteLine("Введіть ціле число.");
-                }
                 else if (number < min || number > max)
-                {
                     Console.WriteLine($"Число має бути від {min} до {max}.");
-                }
                 else
-                {
                     return number;
-                }
             }
         }
 
-        // Обчислення тривалості занять
         static double CalculateDuration(double pairs, double hours)
         {
             return pairs * hours;
         }
 
-        // Введення кроку табулювання
-        static void ShowTimeTable()
-        {
-            double step = ReadDouble("Введіть крок: ", 0.1, 0.5);
-
-            PrintTimeTable(0.5, 5.0, step);
-        }
-
-        // Табулювання функції
         static void PrintTimeTable(double from, double to, double step)
         {
             Console.WriteLine($"{"Пари",10}{"Години",12}");
@@ -128,27 +140,16 @@ namespace ClassSchedule
             }
         }
 
-        // Обчислення умовного навантаження
         static int CalculateWorkload(int row, int col)
         {
             return ((row + col) % 3 + 1) * 2;
         }
 
-        // Введення розмірів таблиці
-        static void ShowWorkloadTable()
-        {
-            int rows = ReadInt("Кількість викладачів (1-100): ", 1, 100);
-            int cols = ReadInt("Кількість днів (1-7): ", 1, 7);
-
-            PrintWorkloadTable(rows, cols);
-        }
-
-        // Побудова таблиці навантаження
         static void PrintWorkloadTable(int rows, int cols)
         {
             int total = 0;
 
-            Console.WriteLine("\nУмовне навантаження в академічних годинах");
+            Console.WriteLine("Умовне навантаження в академічних годинах");
             Console.Write($"{"Викладач",12}");
 
             for (int col = 1; col <= cols; col++)
@@ -187,7 +188,36 @@ namespace ClassSchedule
             Console.WriteLine($"{total,9}");
         }
 
-        // Пауза та очищення екрана
+        // Додавання значення до масиву
+        static void AddValue(double[] values, ref int count, double value)
+        {
+            if (count == values.Length)
+            {
+                Console.WriteLine("Масив заповнений.");
+                return;
+            }
+
+            values[count] = value;
+            count++;
+
+            Console.WriteLine("Значення додано.");
+        }
+
+        // Виведення заповнених елементів
+        static void PrintValues(double[] values, int count)
+        {
+            if (count == 0)
+            {
+                Console.WriteLine("Масив порожній.");
+                return;
+            }
+
+            Console.WriteLine($"{"Номер",8}{"Години",12}");
+
+            for (int i = 0; i < count; i++)
+                Console.WriteLine($"{i + 1,8}{values[i],12:F2}");
+        }
+
         static void Pause()
         {
             Console.WriteLine("\nНатисніть будь-яку клавішу...");
