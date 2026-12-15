@@ -45,7 +45,9 @@ namespace ClassSchedule
         {
             while (true)
             {
-                Console.WriteLine("1 — записи; 2 — додати; 3 — пошук; 4 — змінити; 5 — видалити; 6 — зведена таблиця; 8 — підсумки; 7 — довідник; 9 — приклади; 10 — коди символів; 0 — вийти з облікового запису");
+                Console.WriteLine("1 — записи; 3 — пошук; 6 — зведена таблиця; 8 — підсумки");
+                if (roles[currentUser] == "адміністратор") Console.WriteLine("2 — додати; 4 — змінити; 5 — видалити; 7 — довідник; 9 — приклади; 10 — коди символів");
+                Console.WriteLine("11 — змінити пароль; 0 — вийти з облікового запису");
                 switch (Console.ReadLine())
                 {
                     case "1": ShowLessons(); break;
@@ -57,7 +59,8 @@ namespace ClassSchedule
                     case "8": ShowSummary(); break;
                     case "7": CategoryMenu(); break;
                     case "9": FillExamples(); break;
-                    case "10": ShowCodes(); break;
+                    case "10": if (IsAdmin()) ShowCodes(); break;
+                    case "11": ChangePassword(); break;
                     case "0": return;
                     default: Console.WriteLine("Немає такого пункту."); break;
                 }
@@ -140,6 +143,20 @@ namespace ClassSchedule
             }
             Console.WriteLine($"Символів: {symbols}; Length: {value.Length}; байтів: {Encoding.UTF8.GetByteCount(value)}");
         }
+        static bool IsAdmin()
+        {
+            if (currentUser >= 0 && userActive[currentUser] && roles[currentUser] == "адміністратор") return true;
+            Console.WriteLine("Доступ заборонено."); return false;
+        }
+        static void ChangePassword()
+        {
+            if (currentUser < 0 || !userActive[currentUser]) return;
+            if (PasswordHash(ReadPassword("Поточний пароль: ")) != hashes[currentUser]) { Console.WriteLine("Неправильний пароль."); return; }
+            string first = ReadPassword("Новий пароль: ");
+            string second = ReadPassword("Повторіть пароль: ");
+            if (first.Length < 4 || first != second) { Console.WriteLine("Паролі не збігаються або закороткі."); return; }
+            hashes[currentUser] = PasswordHash(first); Console.WriteLine("Пароль змінено.");
+        }
         // Збереження позиції довідника
         static void SaveCategory(string name)
         {
@@ -162,6 +179,7 @@ namespace ClassSchedule
         // Додавання унікальної назви
         static void AddCategory()
         {
+            if (!IsAdmin()) return;
             if (catCount == CatCapacity) { Console.WriteLine("Довідник заповнений."); return; }
             string name = ReadText("Назва типу: ");
             for (int i = 0; i < catCount; i++)
@@ -189,6 +207,7 @@ namespace ClassSchedule
         }
         static void DisableCategory()
         {
+            if (!IsAdmin()) return;
             ShowCategories(false);
             int i = CategoryIndex(ReadInt("Код типу: ", 1, int.MaxValue));
             if (i == -1) { Console.WriteLine("Типу немає."); return; }
@@ -197,6 +216,7 @@ namespace ClassSchedule
         }
         static void CategoryMenu()
         {
+            if (!IsAdmin()) return;
             Console.WriteLine("1 — перегляд; 2 — додати; 3 — вимкнути");
             switch (Console.ReadLine())
             {
@@ -332,6 +352,7 @@ namespace ClassSchedule
         }
         static void AddLesson()
         {
+            if (!IsAdmin()) return;
             if (count == Capacity) { Console.WriteLine("Сховище заповнене."); return; }
             if (!HasActive()) { Console.WriteLine("Немає активних типів."); return; }
             SaveLesson(ReadText("Дисципліна: "), ReadText("Викладач: "), ReadText("Група: "), ReadDay(), ReadInt("Пара: ", 1, 8), ReadText("Аудиторія: "), ReadCategory());
@@ -355,6 +376,7 @@ namespace ClassSchedule
         }
         static void FillExamples()
         {
+            if (!IsAdmin()) return;
             if (!IsActive(1) || !IsActive(2) || !IsActive(3)) { Console.WriteLine("Для прикладів потрібні активні типи 1–3."); return; }
             if (Capacity - count < 6) { Console.WriteLine("Недостатньо місця."); return; }
             SaveLesson("Математика", "Коваль", "КН-21", "понеділок", 1, "201", 1);
@@ -440,6 +462,7 @@ namespace ClassSchedule
         }
         static void EditLesson()
         {
+            if (!IsAdmin()) return;
             if (count == 0) { Console.WriteLine("Сховище порожнє."); return; }
             int i = FindById(ReadInt("Код: ", 1, int.MaxValue));
             if (i == -1) { Console.WriteLine("Запису немає."); return; }
@@ -460,6 +483,7 @@ namespace ClassSchedule
         // Зсув усіх паралельних масивів
         static void DeleteLesson()
         {
+            if (!IsAdmin()) return;
             if (count == 0) { Console.WriteLine("Сховище порожнє."); return; }
             int id = ReadInt("Код: ", 1, int.MaxValue), index = FindById(id);
             if (index == -1) { Console.WriteLine("Запису немає."); return; }
