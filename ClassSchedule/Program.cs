@@ -20,7 +20,7 @@ namespace ClassSchedule
             SaveCategory("Лабораторна"); SaveCategory("Семінар");
             while (true)
             {
-                Console.WriteLine("1 — записи; 2 — додати; 3 — пошук; 4 — змінити; 5 — видалити; 8 — підсумки; 7 — довідник; 9 — приклади; 0 — вихід");
+                Console.WriteLine("1 — записи; 2 — додати; 3 — пошук; 4 — змінити; 5 — видалити; 6 — зведена таблиця; 8 — підсумки; 7 — довідник; 9 — приклади; 0 — вихід");
                 switch (Console.ReadLine())
                 {
                     case "1": ShowLessons(); break;
@@ -28,6 +28,7 @@ namespace ClassSchedule
                     case "3": Search(); break;
                     case "4": EditLesson(); break;
                     case "5": DeleteLesson(); break;
+                    case "6": ShowGrid(); break;
                     case "8": ShowSummary(); break;
                     case "7": CategoryMenu(); break;
                     case "9": FillExamples(); break;
@@ -125,6 +126,40 @@ namespace ClassSchedule
                 int id;
                 if (int.TryParse(s, out id) && IsActive(id)) return id;
                 Console.WriteLine("Оберіть активний тип.");
+            }
+        }
+        static string[] week = { "понеділок", "вівторок", "середа", "четвер", "п'ятниця", "субота", "неділя" };
+        static string[] shortDays = { "Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Нд" };
+        // Побудова сітки за типами занять і днями
+        static int[,] BuildGrid(bool sumMode)
+        {
+            int[,] grid = new int[catCount, 7];
+            for (int k = 0; k < count; k++)
+            {
+                int row = CategoryIndex(typeIds[k]);
+                int col = -1;
+                for (int j = 0; j < 7; j++)
+                    if (week[j] == days[k]) col = j;
+                if (row >= 0 && col >= 0)
+                    grid[row, col] += sumMode ? numbers[k] : 1;
+            }
+            return grid;
+        }
+        static void ShowGrid()
+        {
+            if (catCount == 0 || count == 0) { Console.WriteLine("Немає даних для таблиці."); return; }
+            PrintGrid(BuildGrid(false));
+        }
+        static void PrintGrid(int[,] grid)
+        {
+            Console.Write($"{"Тип заняття",-18}");
+            for (int j = 0; j < grid.GetLength(1); j++) Console.Write($"{shortDays[j],5}");
+            Console.WriteLine();
+            for (int i = 0; i < grid.GetLength(0); i++)
+            {
+                Console.Write($"{catNames[i],-18}");
+                for (int j = 0; j < grid.GetLength(1); j++) Console.Write($"{grid[i, j],5}");
+                Console.WriteLine();
             }
         }
         static string ReadText(string prompt)
