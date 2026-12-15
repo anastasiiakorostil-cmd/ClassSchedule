@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Text;
+using System.IO;
 namespace ClassSchedule
 {
     class Program
@@ -24,6 +25,8 @@ namespace ClassSchedule
             SaveCategory("Лекція"); SaveCategory("Практична");
             SaveCategory("Лабораторна"); SaveCategory("Семінар");
             EnsureAdmin();
+            Console.WriteLine(PathTo("records.txt"));
+            LoadRecords();
             while (true)
             {
                 Console.WriteLine("1 — вхід; 2 — реєстрація; 0 — вихід");
@@ -45,8 +48,8 @@ namespace ClassSchedule
         {
             while (true)
             {
-                Console.WriteLine("1 — записи; 3 — пошук; 6 — зведена таблиця; 8 — підсумки");
-                if (roles[currentUser] == "адміністратор") Console.WriteLine("2 — додати; 4 — змінити; 5 — видалити; 7 — довідник; 9 — приклади; 10 — коди символів");
+                Console.WriteLine("1 — записи; 3 — пошук; 6 — зведена таблиця; 12 — підсумки");
+                if (roles[currentUser] == "адміністратор") Console.WriteLine("2 — додати; 4 — змінити; 5 — видалити; 7 — зберегти; 8 — завантажити; 13 — довідник; 9 — приклади; 10 — коди символів");
                 Console.WriteLine("11 — змінити пароль; 0 — вийти з облікового запису");
                 switch (Console.ReadLine())
                 {
@@ -56,8 +59,10 @@ namespace ClassSchedule
                     case "4": EditLesson(); break;
                     case "5": DeleteLesson(); break;
                     case "6": ShowGrid(); break;
-                    case "8": ShowSummary(); break;
-                    case "7": CategoryMenu(); break;
+                    case "12": ShowSummary(); break;
+                    case "7": if (IsAdmin()) SaveRecords(); break;
+                    case "8": if (IsAdmin()) LoadRecords(); break;
+                    case "13": CategoryMenu(); break;
                     case "9": FillExamples(); break;
                     case "10": if (IsAdmin()) ShowCodes(); break;
                     case "11": ChangePassword(); break;
@@ -330,7 +335,7 @@ namespace ClassSchedule
             {
                 Console.Write(prompt);
                 string s = Normalize(Console.ReadLine());
-                if (s != "" && (prompt != "Викладач: " || LooksLikeName(s))) return s;
+                if (s != "" && !s.Contains(";") && (prompt != "Викладач: " || LooksLikeName(s))) return s;
                 Console.WriteLine("Некоректне текстове значення.");
             }
         }
@@ -447,7 +452,7 @@ namespace ClassSchedule
                 Console.Write($"{prompt} [{old}]: ");
                 string s = Normalize(Console.ReadLine());
                 if (s == "") return old;
-                if (prompt != "Викладач" || LooksLikeName(s)) return s;
+                if (!s.Contains(";") && (prompt != "Викладач" || LooksLikeName(s))) return s;
                 Console.WriteLine("Некоректне прізвище.");
             }
         }
@@ -521,6 +526,57 @@ namespace ClassSchedule
             Console.WriteLine($"Мінімум: {min}, код {minId}; максимум: {max}, код {maxId}");
             Console.WriteLine($"Середній номер пари: {average:F2}");
             for (int j = 0; j < teacherCount; j++) Console.WriteLine($"{names[j]}: {hours[j]} год.");
+        }
+        static string PathTo(string name)
+        {
+            return Path.Combine(AppContext.BaseDirectory, name);
+        }
+        // Запис усіх заповнених рядків у UTF-8
+        static bool WriteLines(string name, string[] lines)
+        {
+            try
+            {
+                File.WriteAllLines(PathTo(name), lines, Encoding.UTF8);
+                Console.WriteLine($"{name}: збережено {lines.Length}.");
+                return true;
+            }
+            catch (IOException e) { Console.WriteLine(e.Message); }
+            catch (UnauthorizedAccessException e) { Console.WriteLine(e.Message); }
+            return false;
+        }
+        static bool ReadLines(string name, out string[] lines)
+        {
+            lines = new string[0];
+            if (!File.Exists(PathTo(name)))
+            {
+                Console.WriteLine($"{name}: файл не знайдено."); return false;
+            }
+            try { lines = File.ReadAllLines(PathTo(name), Encoding.UTF8); return true; }
+            catch (IOException e) { Console.WriteLine(e.Message); }
+            catch (UnauthorizedAccessException e) { Console.WriteLine(e.Message); }
+            return false;
+        }
+        static bool SaveRecords()
+        {
+            string[] lines = new string[count];
+            for (int i = 0; i < count; i++)
+                lines[i] = $"{ids[i]};{subjects[i]};{teachers[i]};{groups[i]};{days[i]};{numbers[i]};{rooms[i]};{typeIds[i]}";
+            return WriteLines("records.txt", lines);
+        }
+        static void LoadRecords()
+        {
+            if (!ReadLines("records.txt", out string[] lines)) return;
+            count = 0; nextId = 1;
+            foreach (string line in lines)
+            {
+                if (line.Trim() == "") continue;
+                if (count == Capacity) break;
+                string[] a = line.Split(';');
+                if (a.Length != 8 || !int.TryParse(a[0], out int id) || id < 1 || id == int.MaxValue || FindById(id) >= 0 || !int.TryParse(a[5], out int n) || n < 1 || n > 8 || !int.TryParse(a[7], out int type) || CategoryIndex(type) < 0 || !ValidDay(a[4]) || a[1].Trim() == "" || !LooksLikeName(a[2]) || a[3].Trim() == "" || a[6].Trim() == "") { Console.WriteLine("Пропущено пошкоджений запис."); continue; }
+                ids[count] = id; subjects[count] = a[1]; teachers[count] = a[2]; groups[count] = a[3]; days[count] = a[4]; numbers[count] = n; rooms[count] = a[6]; typeIds[count] = type;
+                count++; if (id >= nextId) nextId = id + 1;
+            }
+            Console.WriteLine($"records.txt: завантажено {count}.");
         }
     }
 }
