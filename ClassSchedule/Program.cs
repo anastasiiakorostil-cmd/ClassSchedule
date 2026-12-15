@@ -51,7 +51,7 @@ namespace ClassSchedule
             while (true)
             {
                 Console.WriteLine("1 — записи; 3 — пошук; 6 — зведена таблиця; 12 — підсумки");
-                if (roles[currentUser] == "адміністратор") Console.WriteLine("2 — додати; 4 — змінити; 5 — видалити; 7 — зберегти; 8 — завантажити; 13 — довідник; 9 — приклади; 10 — коди символів");
+                if (roles[currentUser] == "адміністратор") Console.WriteLine("2 — додати; 4 — змінити; 5 — видалити; 7 — зберегти; 8 — завантажити; 13 — довідник; 14 — приклади; 9 — CSV; 10 — коди символів");
                 Console.WriteLine("11 — змінити пароль; 0 — вийти з облікового запису");
                 switch (Console.ReadLine())
                 {
@@ -65,7 +65,8 @@ namespace ClassSchedule
                     case "7": if (IsAdmin()) SaveAll(); break;
                     case "8": if (IsAdmin() && ConfirmExit()) { LoadAll(); return; } break;
                     case "13": CategoryMenu(); break;
-                    case "9": FillExamples(); break;
+                    case "14": FillExamples(); break;
+                    case "9": CsvMenu(); break;
                     case "10": if (IsAdmin()) ShowCodes(); break;
                     case "11": ChangePassword(); break;
                     case "0": return;
@@ -646,5 +647,32 @@ namespace ClassSchedule
             if (answer == "так") return SaveAll();
             return answer == "ні";
         }
+        const string Separator = ",";
+        static string Escape(string value)
+        {
+            if (value == null) return "";
+            if (value.Contains(Separator) || value.Contains("\"") || value.Contains("\n") || value.Contains("\r"))
+                return "\"" + value.Replace("\"", "\"\"") + "\"";
+            return value;
+        }
+        static void ExportCsv()
+        {
+            string path = PathTo("records.csv");
+            string[] lines = new string[count + 1];
+            lines[0] = "Код,Дисципліна,Викладач,Група,День,Пара,Аудиторія,Тип";
+            for (int i = 0; i < count; i++)
+                lines[i + 1] = string.Join(Separator, ids[i].ToString(), Escape(subjects[i]), Escape(teachers[i]), Escape(groups[i]), Escape(days[i]), numbers[i].ToString(), Escape(rooms[i]), typeIds[i].ToString());
+            try
+            {
+                File.WriteAllLines(path, lines, Encoding.UTF8);
+                Console.WriteLine($"Вивантажено записів: {count}");
+                Console.WriteLine($"Файл: {path}");
+            }
+            catch (DirectoryNotFoundException) { Console.WriteLine("Папку не знайдено."); }
+            catch (UnauthorizedAccessException) { Console.WriteLine("Немає прав на запис."); }
+            catch (IOException) { Console.WriteLine("Не вдалося записати файл. Можливо, він відкритий в Excel."); }
+        }
+        static void CsvMenu() { if (IsAdmin()) ExportCsv(); }
+
     }
 }
