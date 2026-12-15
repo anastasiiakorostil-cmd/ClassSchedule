@@ -32,7 +32,7 @@ namespace ClassSchedule
                         break;
 
                     case "2":
-                        Console.WriteLine("Поки не зроблено.");
+                        ShowTimeTable();
                         Pause();
                         break;
 
@@ -69,6 +69,31 @@ namespace ClassSchedule
             Console.WriteLine("Код типу заняття — int");
         }
 
+        // Таблиця тривалості занять
+        static void ShowTimeTable()
+        {
+            double from = 0.5;
+            double to = 5.0;
+
+            Console.Write("Введіть крок: ");
+            double step;
+
+            if (!double.TryParse(Console.ReadLine(), out step)
+                || !(step >= 0.1 && step <= 0.5))
+            {
+                Console.WriteLine("Неправильний крок.");
+                return;
+            }
+
+            Console.WriteLine($"{"Пари",10}{"Години",12}");
+
+            for (double x = from; x <= to + 1e-9; x += step)
+            {
+                double y = x * 2;
+                Console.WriteLine($"{x,10:F2}{y,12:F2}");
+            }
+        }
+
         // Пауза та очищення екрана
         static void Pause()
         {
@@ -78,4 +103,3 @@ namespace ClassSchedule
         }
     }
 }
-
