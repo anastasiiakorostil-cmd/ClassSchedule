@@ -162,7 +162,7 @@ namespace ClassSchedule
             for (int i = 0; i < grid.GetLength(0); i++)
             {
                 int rowTotal = 0;
-                Console.Write($"{catNames[i],-18}");
+                Console.Write($"{Fit(catNames[i], 18)}");
                 for (int j = 0; j < grid.GetLength(1); j++)
                 {
                     Console.Write($"{grid[i, j],5}");
@@ -236,10 +236,16 @@ namespace ClassSchedule
             SaveLesson(ReadText("Дисципліна: "), ReadText("Викладач: "), ReadText("Група: "), ReadDay(), ReadInt("Пара: ", 1, 8), ReadText("Аудиторія: "), ReadCategory());
             Console.WriteLine("Запис додано.");
         }
+        // Обрізання або доповнення рядка до заданої ширини
+        static string Fit(string value, int width)
+        {
+            if (value.Length <= width) return value.PadRight(width);
+            return value.Substring(0, width - 1) + "…";
+        }
         static void Header() { Console.WriteLine("Код  Дисципліна        Викладач     Група    День         Пара Ауд. Тип"); }
         static void PrintRow(int i)
         {
-            Console.WriteLine($"{ids[i],3}  {subjects[i],-17} {teachers[i],-12} {groups[i],-8} {days[i],-12} {numbers[i],4} {rooms[i],4} {CategoryName(typeIds[i])}");
+            Console.WriteLine($"{ids[i],3}  {Fit(subjects[i], 17)} {Fit(teachers[i], 12)} {Fit(groups[i], 8)} {Fit(days[i], 12)} {numbers[i],4} {Fit(rooms[i], 4)} {Fit(CategoryName(typeIds[i]), 16)}");
         }
         static void ShowLessons()
         {
@@ -269,7 +275,11 @@ namespace ClassSchedule
         {
             int mode = ReadInt("1 — дисципліна; 2 — діапазон пар: ", 1, 2);
             string query = ""; int from = 0, to = 0;
-            if (mode == 1) query = ReadText("Частина назви: ");
+            if (mode == 1)
+            {
+                Console.Write("Частина назви: "); query = Normalize(Console.ReadLine());
+                if (query == "") { Console.WriteLine("Нічого шукати."); return; }
+            }
             else
             {
                 from = ReadInt("Від: ", 1, 8); to = ReadInt("До: ", 1, 8);
@@ -278,7 +288,7 @@ namespace ClassSchedule
             int found = 0;
             for (int i = 0; i < count; i++)
             {
-                if ((mode == 1 && subjects[i].Contains(query)) || (mode == 2 && numbers[i] >= from && numbers[i] <= to))
+                if ((mode == 1 && subjects[i].IndexOf(query, StringComparison.OrdinalIgnoreCase) >= 0) || (mode == 2 && numbers[i] >= from && numbers[i] <= to))
                 { if (found == 0) Header(); PrintRow(i); found++; }
             }
             if (found == 0) Console.WriteLine("Нічого не знайдено.");
