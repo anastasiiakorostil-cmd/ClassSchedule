@@ -121,7 +121,7 @@ namespace ClassSchedule
             while (true)
             {
                 Console.Write($"Тип [{CategoryName(old)}]: ");
-                string s = Console.ReadLine().Trim();
+                string s = Normalize(Console.ReadLine());
                 if (s == "") return old;
                 int id;
                 if (int.TryParse(s, out id) && IsActive(id)) return id;
@@ -183,9 +183,35 @@ namespace ClassSchedule
             Console.WriteLine($"Сума рядків: {grandTotal}; сума стовпців: {colSum}");
             Console.WriteLine(grandTotal == colSum ? "Підсумки збігаються." : "Помилка підсумків.");
         }
+        // Видалення зайвих пробілів
+        static string Normalize(string input)
+        {
+            if (input == null) return "";
+            string result = input.Trim();
+            while (result.Contains("  ")) result = result.Replace("  ", " ");
+            return result;
+        }
+        // Перевірка прізвища викладача
+        static bool LooksLikeName(string value)
+        {
+            int letters = 0;
+            for (int i = 0; i < value.Length; i++)
+            {
+                char c = value[i];
+                if (char.IsLetter(c)) letters++;
+                else if (c != ' ' && c != '-' && c != '\'' && c != '’') return false;
+            }
+            return letters >= 2;
+        }
         static string ReadText(string prompt)
         {
-            while (true) { Console.Write(prompt); string s = Console.ReadLine().Trim(); if (s != "") return s; }
+            while (true)
+            {
+                Console.Write(prompt);
+                string s = Normalize(Console.ReadLine());
+                if (s != "" && (prompt != "Викладач: " || LooksLikeName(s))) return s;
+                Console.WriteLine("Некоректне текстове значення.");
+            }
         }
         static int ReadInt(string prompt, int min, int max)
         {
@@ -261,7 +287,14 @@ namespace ClassSchedule
         // Порожній Enter зберігає попереднє значення
         static string EditText(string prompt, string old)
         {
-            Console.Write($"{prompt} [{old}]: "); string s = Console.ReadLine().Trim(); return s == "" ? old : s;
+            while (true)
+            {
+                Console.Write($"{prompt} [{old}]: ");
+                string s = Normalize(Console.ReadLine());
+                if (s == "") return old;
+                if (prompt != "Викладач" || LooksLikeName(s)) return s;
+                Console.WriteLine("Некоректне прізвище.");
+            }
         }
         static int EditInt(string prompt, int old, int min, int max)
         {
@@ -298,7 +331,7 @@ namespace ClassSchedule
             int id = ReadInt("Код: ", 1, int.MaxValue), index = FindById(id);
             if (index == -1) { Console.WriteLine("Запису немає."); return; }
             Console.Write($"Видалити запис №{id}? (так/ні): ");
-            if (Console.ReadLine().Trim().ToLower() != "так") { Console.WriteLine("Скасовано."); return; }
+            if (Normalize(Console.ReadLine()).ToLower() != "так") { Console.WriteLine("Скасовано."); return; }
             for (int i = index; i < count - 1; i++)
             {
                 ids[i] = ids[i + 1]; subjects[i] = subjects[i + 1]; teachers[i] = teachers[i + 1]; groups[i] = groups[i + 1];
