@@ -388,6 +388,7 @@ namespace ClassSchedule
             if (!IsAdmin()) return;
             if (!IsActive(1) || !IsActive(2) || !IsActive(3)) { Console.WriteLine("Для прикладів потрібні активні типи 1–3."); return; }
             if (Capacity - count < 6) { Console.WriteLine("Недостатньо місця."); return; }
+            if (nextId > int.MaxValue - 6) { Console.WriteLine("Вичерпано коди."); return; }
             SaveLesson("Математика", "Коваль", "КН-21", "понеділок", 1, "201", 1);
             SaveLesson("Інформатика", "Бондар", "КН-21", "понеділок", 2, "205", 2);
             SaveLesson("Англійська", "Мельник", "КН-21", "вівторок", 1, "103", 2);
