@@ -362,6 +362,7 @@ namespace ClassSchedule
         {
             if (!IsAdmin()) return;
             if (count == Capacity) { Console.WriteLine("Сховище заповнене."); return; }
+            if (nextId == int.MaxValue) { Console.WriteLine("Вичерпано коди."); return; }
             if (!HasActive()) { Console.WriteLine("Немає активних типів."); return; }
             SaveLesson(ReadText("Дисципліна: "), ReadText("Викладач: "), ReadText("Група: "), ReadDay(), ReadInt("Пара: ", 1, 8), ReadText("Аудиторія: "), ReadCategory());
             Console.WriteLine("Запис додано.");
